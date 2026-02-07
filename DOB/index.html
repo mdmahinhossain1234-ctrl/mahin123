@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <title>Nursing Diploma Exam 2026</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 900px; margin: auto; padding: 20px; background-color: #f0f2f5; }
+        .question { margin-bottom: 20px; padding: 20px; background: #fff; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); border-left: 6px solid #007bff; }
+        .btn { padding: 15px 25px; background: #007bff; color: white; border: none; cursor: pointer; border-radius: 8px; margin: 10px auto; font-size: 18px; width: 280px; display: block; transition: 0.3s; }
+        .btn:hover { background: #0056b3; transform: translateY(-2px); }
+        #timer { font-size: 24px; font-weight: bold; color: #d9534f; margin-bottom: 20px; text-align: center; background: #fff; padding: 15px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); position: sticky; top: 10px; z-index: 100; }
+        #quiz-section, #result-section, #start-section { display: none; }
+        .card { border: none; padding: 40px; border-radius: 15px; margin-top: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); background: #fff; text-align: center; }
+        
+        /* Review Box Styles */
+        .review-item { padding: 15px; border-radius: 8px; margin-bottom: 15px; border-left: 5px solid #ccc; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .rev-correct { border-left-color: #28a745; background: #f4faf4; }
+        .rev-wrong { border-left-color: #d9534f; background: #fdf2f2; }
+        .rev-q { font-weight: bold; display: block; margin-bottom: 5px; color: #333; }
+        
+        label { cursor: pointer; display: block; padding: 8px 12px; border-radius: 5px; transition: 0.2s; text-align: left; }
+        label:hover { background-color: #f8f9fa; }
+        input[type="radio"] { margin-right: 10px; transform: scale(1.2); }
+        h2 { color: #2c3e50; }
+    </style>
+</head>
+<body>
+
+<div id="start-section" class="card" style="display:block;">
+    <h2>নার্সিং ডিপ্লোমা ভর্তি পরীক্ষা ২০২৬</h2>
+    <p style="font-size: 18px; color: #666;">সিলেবাস অনুযায়ী মডেল টেস্টসমূহ</p>
+    <div style="margin-top: 30px;">
+        <button class="btn" onclick="prepareExam(1)">Exam Set - 01 (১০০ MCQ)</button>
+        <button class="btn" style="background: #28a745;" onclick="prepareExam(2)">Exam Set - 02 (১০০ MCQ)</button>
+    </div>
+</div>
+
+<div id="quiz-section">
+    <div id="timer">সময় বাকি: 60:00</div>
+    <div id="quiz"></div>
+    <div style="text-align:center; margin-top: 30px; margin-bottom: 50px;">
+        <button id="submit-btn" class="btn" onclick="submitExam()">সাবমিট করুন</button>
+    </div>
+</div>
+
+<div id="result-section" class="card">
+    <h2>পরীক্ষার ফলাফল</h2>
+    <div id="score-box" style="font-size: 28px; margin: 20px 0; font-weight: bold; color: #007bff;"></div>
+    <p id="details" style="font-size: 18px; line-height: 1.6;"></p>
+    <hr>
+    <h3 style="text-align: left;">উত্তর পর্যালোচনা:</h3>
+    <div id="review" style="text-align:left; max-height: 600px; overflow-y: auto; padding-right: 15px; margin-bottom: 20px;"></div>
+    <button class="btn" onclick="location.reload()">আবার শুরু করুন</button>
+</div>
+
+<script>
+const allQuestions = {
+    1: [
+        {q: "বাংলা গদ্যের জনক কে?", options: ["ঈশ্বরচন্দ্র বিদ্যাসাগর", "রবীন্দ্রনাথ ঠাকুর", "বঙ্কিমচন্দ্র", "প্রমথ চৌধুরী"], correct: "ঈশ্বরচন্দ্র বিদ্যাসাগর"},
+        {q: "'অসমাপ্ত আত্মজীবনী' গ্রন্থটির লেখক কে?", options: ["বঙ্গবন্ধু শেখ মুজিবুর রহমান", "তাজউদ্দীন আহমদ", "মওলানা ভাসানী", "হুমায়ূন আহমেদ"], correct: "বঙ্গবন্ধু শেখ মুজিবুর রহমান"},
+        {q: "'কবর' নাটকটির রচয়িতা কে?", options: ["মুনীর চৌধুরী", "জসীমউদ্দীন", "শওকত ওসমান", "ফররুখ আহমদ"], correct: "মুনীর চৌধুরী"},
+        {q: "সমাস শব্দের অর্থ কী?", options: ["সংক্ষেপণ", "মিলন", "বিভাজন", "বিশ্লেষণ"], correct: "সংক্ষেপণ"},
+        {q: "'গিন্নি' কোন শ্রেণির শব্দ?", options: ["অর্ধ-তৎসম", "তৎসম", "দেশি", "বিদেশি"], correct: "অর্ধ-তৎসম"},
+        {q: "'সন্ধি' ব্যাকরণের কোন অংশে আলোচিত হয়?", options: ["ধ্বনিতত্ত্ব", "রূপতত্ত্ব", "বাক্যতত্ত্ব", "অর্থতত্ত্ব"], correct: "ধ্বনিতত্ত্ব"},
+        {q: "এক কথায় প্রকাশ করুন: 'যা বলা হয়নি'?", options: ["অনুক্ত", "কথিত", "অকথ্য", "অব্যক্ত"], correct: "অনুক্ত"},
+        {q: "এক কথায় প্রকাশ করুন: 'পা থেকে মাথা পর্যন্ত'?", options: ["আপাদমস্তক", "শিরোধার্য", "নখশিখা", "সর্বাঙ্গ"], correct: "আপাদমস্তক"},
+        {q: "শুদ্ধ বানান কোনটি?", options: ["মুমূর্ষু", "মুমুর্ষূ", "মুমূর্ষূ", "মুমুর্ষু"], correct: "মুমূর্ষু"},
+        {q: "বিদ্রোহী কবি কে?", options: ["কাজী নজরুল ইসলাম", "রবীন্দ্রনাথ ঠাকুর", "জসীমউদ্দীন", "ফররুখ আহমদ"], correct: "কাজী নজরুল ইসলাম"},
+        {q: "পল্লী কবি কে?", options: ["জসীমউদ্দীন", "কাজী নজরুল ইসলাম", "রবীন্দ্রনাথ ঠাকুর", "জীবনানন্দ দাশ"], correct: "জসীমউদ্দীন"},
+        {q: "'একাত্তরের দিনগুলি' কার লেখা?", options: ["জাহানারা ইমাম", "সুফিয়া কামাল", "নীলিমা ইব্রাহিম", "সেলিনা হোসেন"], correct: "জাহানারা ইমাম"},
+        {q: "'তাসের ঘর' বাগধারাটির অর্থ কী?", options: ["ক্ষণস্থায়ী", "দীর্ঘস্থায়ী", "তাসের তৈরি ঘর", "সুন্দর বাড়ি"], correct: "ক্ষণস্থায়ী"},
+        {q: "'বিদ্বান' শব্দের স্ত্রীলিঙ্গ কোনটি?", options: ["বিদুষী", "বিদ্বানী", "পন্ডিতা", "বিদ্যাবতী"], correct: "বিদুষী"},
+        {q: "কারক কত প্রকার?", options: ["৬ প্রকার", "৫ প্রকার", "৪ প্রকার", "৮ প্রকার"], correct: "৬ প্রকার"},
+        {q: "চাঁদ এর সমার্থক শব্দ কোনটি?", options: ["বিধু", "সবিতা", "অর্ণব", "কর"], correct: "বিধু"},
+        {q: "বিভক্তিহীন নাম শব্দকে কী বলে?", options: ["প্রাতিপদিক", "ধাতু", "প্রত্যয়", "অনুসর্গ"], correct: "প্রাতিপদিক"},
+        {q: "বাক্যের মৌলিক উপাদান কোনটি?", options: ["শব্দ", "বর্ণ", "ধ্বনি", "অক্ষর"], correct: "শব্দ"},
+        {q: "রবীন্দ্রনাথ ঠাকুর কত সালে নোবেল পুরস্কার পান?", options: ["১৯১৩", "১৯১১", "১৯১৫", "১৯২১"], correct: "১৯১৩"},
+        {q: "'সংশয়' এর বিপরীত শব্দ কোনটি?", options: ["প্রত্যয়", "ভয়", "দ্বিধা", "বিস্ময়"], correct: "প্রত্যয়"},
+
+        // ইংরেজি (২০টি)
+        {q: "He is ___ honest man.", options: ["an", "a", "the", "no article"], correct: "an"},
+        {q: "Choose the correct spelling:", options: ["Achievement", "Achevement", "Achivement", "Acevement"], correct: "Achievement"},
+        {q: "What is the plural of 'Mouse'?", options: ["Mice", "Mouses", "Mices", "Mousees"], correct: "Mice"},
+        {q: "Success depends ___ hard work.", options: ["on", "for", "by", "with"], correct: "on"},
+        {q: "Health is ___.", options: ["wealth", "gold", "power", "silver"], correct: "wealth"},
+        {q: "Synonym of 'Beautiful' is:", options: ["Pretty", "Ugly", "Bad", "Rough"], correct: "Pretty"},
+        {q: "Antonym of 'Strong' is:", options: ["Weak", "Heavy", "Power", "Small"], correct: "Weak"},
+        {q: "Unity is ___.", options: ["strength", "power", "wealth", "gold"], correct: "strength"},
+        {q: "He is ___ M.B.B.S.", options: ["an", "a", "the", "no article"], correct: "an"},
+        {q: "Prevention is better than ___.", options: ["cure", "care", "medicine", "treatment"], correct: "cure"},
+        {q: "What is the plural of 'Tooth'?", options: ["Teeth", "Tooths", "Toothes", "Teethes"], correct: "Teeth"},
+        {q: "Wait here until I ___ back.", options: ["come", "came", "shall come", "am coming"], correct: "come"},
+        {q: "Which one is an Adjective?", options: ["Beautiful", "Beauty", "Beautify", "Beautifully"], correct: "Beautiful"},
+        {q: "Slow and steady ___ the race.", options: ["wins", "win", "won", "winning"], correct: "wins"},
+        {q: "Antonym of 'Deep' is:", options: ["Shallow", "High", "Low", "Wide"], correct: "Shallow"},
+        {q: "Shepherd এর স্ত্রীলিঙ্গ কোনটি?", options: ["Shepherdess", "She-sheep", "Ewe", "Ram"], correct: "Shepherdess"},
+        {q: "Synonym of 'Quick' is:", options: ["Fast", "Slow", "Heavy", "Early"], correct: "Fast"},
+        {q: "Choose the correct spelling:", options: ["Committee", "Comittee", "Commitee", "Comitii"], correct: "Committee"},
+        {q: "Pen is mightier than the ___.", options: ["sword", "book", "paper", "wood"], correct: "sword"},
+        {q: "Look ___ you leap.", options: ["before", "after", "for", "with"], correct: "before"},
+
+        // গণিত (১০টি)
+        {q: "ত্রিভুজের তিন কোণের সমষ্টি কত?", options: ["১৮০°", "৯০°", "৩৬০°", "২৭০°"], correct: "১৮০°"},
+        {q: "সমকোণী ত্রিভুজের সমকোণের বিপরীত বাহুকে কী বলে?", options: ["অতিভুজ", "ভূমি", "লম্ব", "ব্যাসার্ধ"], correct: "অতিভুজ"},
+        {q: "বৃত্তের ক্ষেত্রফলের সূত্র কী?", options: ["πr²", "2πr", "πd", "2πr²"], correct: "πr²"},
+        {q: "বৃত্তের ব্যাস ব্যাসার্ধের কত গুণ?", options: ["২ গুণ", "৩ গুণ", "৪ গুণ", "সমান"], correct: "২ গুণ"},
+        {q: "১০ গ্রাম কত কিলোগ্রাম?", options: ["০.০১ কেজি", "০.১ কেজি", "০.০০১ কেজি", "১০ কেজি"], correct: "০.০১ কেজি"},
+        {q: "১ থেকে ১০০ পর্যন্ত মৌলিক সংখ্যা কয়টি?", options: ["২৫টি", "২০টি", "১০টি", "১৫টি"], correct: "২৫টি"},
+        {q: "সমবাহু ত্রিভুজের প্রতিটি কোণ কত ডিগ্রি?", options: ["৬০°", "৯০°", "৪৫°", "৩০°"], correct: "৬০°"},
+        {q: "বর্গের প্রতিটি কোণ কত ডিগ্রি?", options: ["৯০°", "১৮০°", "৬০°", "৪৫°"], correct: "৯০°"},
+        {q: "রম্বসের চার কোণের সমষ্টি কত?", options: ["৩৬০°", "১৮০°", "৯০°", "২৭০°"], correct: "৩৬০°"},
+        {q: "ক্ষুদ্রতম মৌলিক সংখ্যা কোনটি?", options: ["২", "১", "৩", "০"], correct: "২"},
+
+        // সাধারণ বিজ্ঞান (২৫টি)
+        {q: "কোষের 'Power House' বলা হয় কোনটিকে?", options: ["মাইটোকন্ড্রিয়া", "নিউক্লিয়াস", "সাইটোপ্লাজম", "লাইসোজোম"], correct: "মাইটোকন্ড্রিয়া"},
+        {q: "স্নায়ুতন্ত্রের গঠন ও কাজের একক কোনটি?", options: ["নিউরন", "নেফ্রন", "কোষ", "টিস্যু"], correct: "নিউরন"},
+        {q: "রক্তে হিমোগ্লোবিনের অভাবে কোন রোগ হয়?", options: ["রক্তশূন্যতা", "গয়টার", "রিকেটস", "বেরিবেরি"], correct: "রক্তশূন্যতা"},
+        {q: "মানুষের লালারসে কোন এনজাইম থাকে?", options: ["টায়ালিন", "পেপসিন", "ট্রিপসিন", "লাইপেজ"], correct: "টায়ালিন"},
+        {q: "সূর্য থেকে কোন ভিটামিন পাওয়া যায়?", options: ["ভিটামিন ডি", "ভিটামিন এ", "ভিটামিন সি", "ভিটামিন ই"], correct: "ভিটামিন ডি"},
+        {q: "মানবদেহে মোট হাড়ের সংখ্যা কতটি?", options: ["২০৬টি", "১০৬টি", "৩০৬টি", "২০টি"], correct: "২০৬টি"},
+        {q: "রক্তের গ্রুপ কয়টি?", options: ["৪টি", "৩টি", "৫টি", "৮টি"], correct: "৪টি"},
+        {q: "মানবদেহের দীর্ঘতম হাড় কোনটি?", options: ["ফিমার", "হিউমেরাস", "টিবিয়া", "স্টেপিস"], correct: "ফিমার"},
+        {q: "ইনসুলিন শরীরের কোন অঙ্গে তৈরি হয়?", options: ["অগ্ন্যাশয়", "যকৃৎ", "পাকস্থলী", "বৃক্ক"], correct: "অগ্ন্যাশয়"},
+        {q: "বৃক্কের গঠন ও কাজের একক কী?", options: ["নেফ্রন", "নিউরন", "এলভিওলাই", "হরমোন"], correct: "নেফ্রন"},
+        {q: "লোহিত রক্তকণিকার আয়ু কতদিন?", options: ["১২০ দিন", "৬০ দিন", "৯০ দিন", "১৫০ দিন"], correct: "১২০ দিন"},
+        {q: "যক্ষ্মা রোগের টিকা কোনটি?", options: ["বিসিজি", "ডিপিটি", "পোলিও", "এপিআই"], correct: "বিসিজি"},
+        {q: "মানুষের হৃদপিণ্ড কয় প্রকোষ্ঠ বিশিষ্ট?", options: ["৪", "২", "৩", "৫"], correct: "৪"},
+        {q: "রাতকানা রোগ হয় কোন ভিটামিনের অভাবে?", options: ["ভিটামিন এ", "ভিটামিন সি", "ভিটামিন ডি", "ভিটামিন কে"], correct: "ভিটামিন এ"},
+        {q: "পিত্তরস কোথায় তৈরি হয়?", options: ["যকৃৎ", "পিত্তথলি", "অগ্ন্যাশয়", "পাকস্থলী"], correct: "যকৃৎ"},
+        {q: "ফুসফুসের আবরণের নাম কী?", options: ["প্লুরা", "পেরিকার্ডিয়াম", "পেরিটোনিয়াম", "মেনিনজেস"], correct: "প্লুরা"},
+        {q: "প্রোটিন পরিপাক হয়ে কীসে পরিণত হয়?", options: ["অ্যামাইনো অ্যাসিড", "গ্লুকোজ", "ফ্যাটি অ্যাসিড", "গ্লিসারল"], correct: "অ্যামাইনো অ্যাসিড"},
+        {q: "শরীরের রক্ত শোধন করে কোনটি?", options: ["ফুসফুস", "যকৃৎ", "হৃদপিণ্ড", "পাকস্থলী"], correct: "ফুসফুস"},
+        {q: "সুষম খাদ্যের উপাদান কয়টি?", options: ["৬টি", "৫টি", "৪টি", "৩টি"], correct: "৬টি"},
+        {q: "পানির ঘনত্ব সবচেয়ে বেশি কত তাপমাত্রায়?", options: ["৪° সে.", "০° সে.", "১০০° সে.", "১০° সে."], correct: "৪° সে."},
+        {q: "বিদ্যুৎ শক্তির একক কী?", options: ["ওয়াট", "ভোল্ট", "অ্যাম্পিয়ার", "জুল"], correct: "ওয়াট"},
+        {q: "নিউটনের গতিসূত্র কয়টি?", options: ["৩টি", "২টি", "৪টি", "৫টি"], correct: "৩টি"},
+        {q: "শব্দের তীব্রতা মাপার একক কী?", options: ["ডেসিবেল", "হার্টজ", "মিটার", "প্যাসকেল"], correct: "ডেসিবেল"},
+        {q: "উদ্ভিদ খাদ্য তৈরির প্রক্রিয়ার নাম কী?", options: ["সালোকসংশ্লেষণ", "প্রশ্বসন", "রেচন", "অভিস্রবণ"], correct: "সালোকসংশ্লেষণ"},
+        {q: "ডেঙ্গু জ্বরের বাহক কোন মশা?", options: ["এডিস", "অ্যানোফিলিস", "কিউলেক্স", "সবগুলো"], correct: "এডিস"},
+
+        // সাধারণ জ্ঞান (২৫টি)
+        {q: "বাংলাদেশের মুক্তিযুদ্ধের সময় সেক্টর ছিল কয়টি?", options: ["১১", "৬৪", "১০", "৭"], correct: "১১"},
+        {q: "বীরশ্রেষ্ঠ মতিউর রহমানের পদবী কী ছিল?", options: ["ফ্লাইট লেফটেন্যান্ট", "ক্যাপ্টেন", "সিপাহী", "মেজর"], correct: "ফ্লাইট লেফটেন্যান্ট"},
+        {q: "বাংলাদেশের জাতীয় পশু কোনটি?", options: ["রয়েল বেঙ্গল টাইগার", "হরিণ", "সিংহ", "হাতি"], correct: "রয়েল বেঙ্গল টাইগার"},
+        {q: "জাতীয় স্মৃতিসৌধের স্থপতি কে?", options: ["সৈয়দ মাইনুল হোসেন", "হামিদুর রহমান", "নিতুন কুণ্ডু", "মাজহারুল ইসলাম"], correct: "সৈয়দ মাইনুল হোসেন"},
+        {q: "বাংলাদেশের প্রথম প্রধানমন্ত্রীর নাম কী?", options: ["তাজউদ্দীন আহমদ", "বঙ্গবন্ধু", "সৈয়দ নজরুল ইসলাম", "মনসুর আলী"], correct: "তাজউদ্দীন আহমদ"},
+        {q: "অপারেশন সার্চলাইট কত তারিখে হয়েছিল?", options: ["২৫ মার্চ", "২৬ মার্চ", "৭ মার্চ", "১৬ ডিসেম্বর"], correct: "২৫ মার্চ"},
+        {q: "পদ্মা সেতুর দৈর্ঘ্য কত?", options: ["৬.১৫ কিমি", "৫.১৫ কিমি", "৭.১৫ কিমি", "৪.১৫ কিমি"], correct: "৬.১৫ কিমি"},
+        {q: "আন্তর্জাতিক মাতৃভাষা দিবস কত তারিখ?", options: ["২১ ফেব্রুয়ারি", "২৬ মার্চ", "১৬ ডিসেম্বর", "১৪ ডিসেম্বর"], correct: "২১ ফেব্রুয়ারি"},
+        {q: "বাংলাদেশের বৃহত্তম জেলা কোনটি?", options: ["রাঙামাটি", "ঢাকা", "চট্টগ্রাম", "সিলেট"], correct: "রাঙামাটি"},
+        {q: "মুক্তিযুদ্ধের সর্বাধিনায়ক কে ছিলেন?", options: ["বঙ্গবন্ধু শেখ মুজিবুর রহমান", "এম এ জি ওসমানী", "তাজউদ্দীন আহমদ", "জিয়াউর রহমান"], correct: "বঙ্গবন্ধু শেখ মুজিবুর রহমান"},
+        {q: "বাংলাদেশের সংবিধান কত সালে কার্যকর হয়?", options: ["১৯৭২", "১৯৭১", "১৯৭৩", "১৯৭০"], correct: "১৯৭২"},
+        {q: "সুন্দরবন বাংলাদেশের কয়টি জেলায় অবস্থিত?", options: ["৫টি", "৩টি", "৭টি", "১০টি"], correct: "৫টি"},
+        {q: "মুজিবনগর সরকার কবে গঠিত হয়?", options: ["১০ এপ্রিল ১৯৭১", "১৭ এপ্রিল ১৯৭১", "২৫ মার্চ ১৯৭১", "৭ মার্চ ১৯৭১"], correct: "১০ এপ্রিল ১৯৭১"},
+        {q: "বাংলাদেশের রাজধানী ঢাকা কত সালে প্রতিষ্ঠিত হয়?", options: ["১৬১০", "১৯০৫", "১৯৪৭", "১৯ ১৯৭১"], correct: "১৬১০"},
+        {q: "বাংলাদেশের সর্বোচ্চ পাহাড় চূড়া কোনটি?", options: ["তাজিংডং", "কেওক্রাডং", "সাকা হাফং", "গারো পাহাড়"], correct: "তাজিংডং"},
+        {q: "বীরশ্রেষ্ঠ কত জন?", options: ["৭ জন", "১০ জন", "১১ জন", "৩ জন"], correct: "৭ জন"},
+        {q: "মহাসাগর কয়টি?", options: ["৫টি", "৪টি", "৭টি", "৩টি"], correct: "৫টি"},
+        {q: "সূর্য থেকে পৃথিবীতে আলো আসতে কত সময় লাগে?", options: ["৮ মিনিট ২০ সেকেন্ড", "১০ মিনিট", "৫ মিনিট", "১২ মিনিট"], correct: "৮ মিনিট ২০ সেকেন্ড"},
+        {q: "বাংলাদেশের মানচিত্র প্রথম কে আঁকেন?", options: ["জেমস রেনেল", "হামিদুর রহমান", "সৈয়দ মাইনুল হোসেন", "জয়নুল আবেদিন"], correct: "জেমস রেনেল"},
+        {q: "বাংলাদেশের জাতীয় ফুল কোনটি?", options: ["শাপলা", "গোলাপ", "পদ্ম", "বকুল"], correct: "শাপলা"},
+        {q: "জাতীয় পতাকা প্রথম কবে উত্তোলিত হয়?", options: ["২ মার্চ ১৯৭১", "২৩ মার্চ ১৯৭১", "২৬ মার্চ ১৯৭১", "১৬ ডিসেম্বর ১৯৭১"], correct: "২ মার্চ ১৯৭১"},
+        {q: "রূপপুর পারমাণবিক বিদ্যুৎ কেন্দ্র কোথায় অবস্থিত?", options: ["পাবনা", "ঢাকা", "কুষ্টিয়া", "নাটোর"], correct: "পাবনা"},
+        {q: "বাংলাদেশের একমাত্র প্রবাল দ্বীপ কোনটি?", options: ["সেন্ট মার্টিন", "মহেশখালী", "হাতিয়া", "ভোলা"], correct: "সেন্ট মার্টিন"},
+        {q: "বিশ্ব স্বাস্থ্য দিবস কবে?", options: ["৭ এপ্রিল", "১০ মে", "১ ডিসেম্বর", "৫ জুন"], correct: "৭ এপ্রিল"},
+        {q: "জাতীয় স্মৃতিসৌধ কোথায় অবস্থিত?", options: ["সাভার", "ঢাকা", "গাজীপুর", "কুমিল্লা"], correct: "সাভার"}
+        // ... আপনার আগের ১০০টি প্রশ্ন এখানে একইভাবে থাকবে
+    ],
+    2: [
+        // বাংলা (২০টি)
+        {q: "গীতাঞ্জলি কাব্যগ্রন্থের রচয়িতা কে?", options: ["রবীন্দ্রনাথ ঠাকুর", "কাজী নজরুল ইসলাম", "জীবনানন্দ দাশ", "মধুসূদন দত্ত"], correct: "রবীন্দ্রনাথ ঠাকুর"},
+        {q: "'আমার দেখা নয়াচীন' কার লেখা?", options: ["বঙ্গবন্ধু শেখ মুজিবুর রহমান", "শওকত ওসমান", "আনিসুজ্জামান", "মুনীর চৌধুরী"], correct: "বঙ্গবন্ধু শেখ মুজিবুর রহমান"},
+        {q: "'সূর্য' এর সমার্থক শব্দ কোনটি?", options: ["আদিত্য", "শশাঙ্ক", "সুধাংশু", "দ্বিজ"], correct: "আদিত্য"},
+        {q: "ধ্বনির লিখিত রূপকে কী বলে?", options: ["বর্ণ", "শব্দ", "বাক্য", "পদ"], correct: "বর্ণ"},
+        {q: "'বিরাগী' শব্দের অর্থ কী?", options: ["উদাসীন", "রাগী", "আসক্ত", "প্রেমিক"], correct: "উদাসীন"},
+        {q: "'উদ্যম' এর বিপরীত শব্দ কোনটি?", options: ["আলস্য", "বিরাম", "বিশ্রাম", "কর্ম"], correct: "আলস্য"},
+        {q: "মনীষা শব্দের সন্ধি বিচ্ছেদ কোনটি?", options: ["মনস + ইষা", "মনি + ইয়া", "মনো+ইষা", "মনঃ + ইষা"], correct: "মনস + ইষা"},
+        {q: "বাংলা বর্ণমালায় স্বরবর্ণ কয়টি?", options: ["১১টি", "১২টি", "১০টি", "১৩টি"], correct: "১১টি"},
+        {q: "রাত্রিকালীন যুদ্ধকে এক কথায় কী বলে?", options: ["সৌপ্তিক", "রণ", "সমর", "সংগ্রাম"], correct: "সৌপ্তিক"},
+        {q: "পাখি'র সমার্থক শব্দ কোনটি?", options: ["খেচর", "মৃগ", "কুঞ্জর", "তনু"], correct: "খেচর"},
+        {q: "'অগ্নি' শব্দের সমার্থক শব্দ কোনটি?", options: ["পাবক", "অর্ণব", "তিমির", "ব্যোম"], correct: "পাবক"},
+        {q: "'নদী'র সমার্থক শব্দ কোনটি?", options: ["তটিনী", "ভূধর", "নগ", "অদ্রী"], correct: "তটিনী"},
+        {q: "'হাতটান' বাগধারাটির অর্থ কী?", options: ["চুরির অভ্যাস", "কৃপণতা", "অলসতা", "দানশীলতা"], correct: "চুরির অভ্যাস"},
+        {q: "'উপকার' এর বিপরীত শব্দ কোনটি?", options: ["অপকার", "অনুপকার", "প্রতিকার", "তিরস্কার"], correct: "অপকার"},
+        {q: "'তৎসম' মানে কী?", options: ["তার সমান", "বাংলার সমান", "প্রাকৃতের সমান", "সংস্কৃত"], correct: "তার সমান"},
+        {q: "'ষড়ঋতু' শব্দের সন্ধি বিচ্ছেদ কোনটি?", options: ["ষট্ + ঋতু", "ষড় + ঋতু", "ষঃ + ঋতু", "সিক্স + ঋতু"], correct: "ষট্ + ঋতু"},
+        {q: "বাংলা বর্ণমালায় ব্যঞ্জনবর্ণ কয়টি?", options: ["৩৯টি", "৪০টি", "৩৮টি", "৪১টি"], correct: "৩৯টি"},
+        {q: "'অরণ্য' শব্দের সমার্থক শব্দ কোনটি?", options: ["অটবি", "তটিনী", "পাথার", "শৈল"], correct: "অটবি"},
+        {q: "'গোবর গণেশ' বাগধারাটির অর্থ কী?", options: ["অকর্মণ্য", "চালাক", "ধার্মিক", "পন্ডিত"], correct: "অকর্মণ্য"},
+        {q: "'পদ্মা নদীর মাঝি' উপন্যাসের লেখক কে?", options: ["মানিক বন্দ্যোপাধ্যায়", "শরৎচন্দ্র", "বঙ্কিমচন্দ্র", "তারাশঙ্কর"], correct: "মানিক বন্দ্যোপাধ্যায়"},
+
+        // ইংরেজি (২০টি)
+        {q: "Noun of 'Beautiful' is:", options: ["Beauty", "Beautify", "Beautifully", "Beauteous"], correct: "Beauty"},
+        {q: "Man is ___.", options: ["mortal", "mortality", "mortals", "mortally"], correct: "mortal"},
+        {q: "He is ___ European.", options: ["a", "an", "the", "no article"], correct: "a"},
+        {q: "Antonym of 'Famous' is:", options: ["Obscure", "Known", "Great", "Popular"], correct: "Obscure"},
+        {q: "Synonym of 'Large' is:", options: ["Huge", "Small", "Tiny", "Little"], correct: "Huge"},
+        {q: "Honey is ___ sweet.", options: ["very", "much", "too", "more"], correct: "very"},
+        {q: "He died ___ accident.", options: ["by", "of", "in", "for"], correct: "by"},
+        {q: "Plural of 'Ox' is:", options: ["Oxen", "Oxes", "Oxs", "Oxens"], correct: "Oxen"},
+        {q: "Plural of 'Child' is:", options: ["Children", "Childs", "Childrens", "Childes"], correct: "Children"},
+        {q: "Correct spelling:", options: ["Lieutenant", "Lutenant", "Lieutanant", "Leutenant"], correct: "Lieutenant"},
+        {q: "The sun rises in ___ east.", options: ["the", "a", "an", "no article"], correct: "the"},
+        {q: "Synonym of 'Begin' is:", options: ["Start", "End", "Stop", "Finish"], correct: "Start"},
+        {q: "Antonym of 'Love' is:", options: ["Hate", "Like", "Care", "Kind"], correct: "Hate"},
+        {q: "Diamond cuts ___.", options: ["diamond", "iron", "wood", "gold"], correct: "diamond"},
+        {q: "Verb of 'Ability' is:", options: ["Enable", "Able", "Ably", "Abilitize"], correct: "Enable"},
+        {q: "I have ___ one-taka note.", options: ["a", "an", "the", "no article"], correct: "a"},
+        {q: "National poet of Bangladesh?", options: ["Kazi Nazrul Islam", "Rabindranath Tagore", "Jashimuddin", "Humayun Ahmed"], correct: "Kazi Nazrul Islam"},
+        {q: "Meaning of 'White elephant'?", options: ["A costly possession", "A white animal", "A heavy animal", "A rare object"], correct: "A costly possession"},
+        {q: "Strike the iron while it is ___.", options: ["hot", "cold", "red", "hard"], correct: "hot"},
+        {q: "Antonym of 'Strong' is:", options: ["Weak", "Heavy", "Power", "Small"], correct: "Weak"},
+
+        // গণিত (১০টি)
+        {q: "১ মিটার কত সেন্টিমিটার?", options: ["১০০ সে.মি.", "১০ সে.মি.", "১০০০ সে.মি.", "৫০ সে.মি."], correct: "১০০ সে.মি."},
+        {q: "বৃত্তের বৃহত্তম জ্যাকে কী বলে?", options: ["ব্যাস", "ব্যাসার্ধ", "বৃত্তচাপ", "পরিধি"], correct: "ব্যাস"},
+        {q: "১ ইঞ্চি সমান কত সেন্টিমিটার?", options: ["২.৫৪ সে.মি.", "১.৫৪ সে.মি.", "৩.৫৪ সে.মি.", "৫.৫৪ সে.মি."], correct: "২.৫৪ সে.মি."},
+        {q: "ক্ষুদ্রতম মৌলিক সংখ্যা কোনটি?", options: ["২", "১", "৩", "৫"], correct: "২"},
+        {q: "সমকোণী ত্রিভুজের একটি কোণ ৬০° হলে অপরটি কত?", options: ["৩০°", "৯০°", "৪৫°", "৬০°"], correct: "৩০°"},
+        {q: "০.৫ এর ২% কত?", options: ["০.০১", "০.১", "০.০০১", "১"], correct: "০.০১"},
+        {q: "২, ৩, ৫, ৭ সংখ্যাগুলো কী ধরনের?", options: ["মৌলিক", "জোড়", "পূর্ণ", "কৃত্রিম"], correct: "মৌলিক"},
+        {q: "১ থেকে ১০ পর্যন্ত বিজোড় সংখ্যার গড় কত?", options: ["৫", "৪", "৬", "৩"], correct: "৫"},
+        {q: "বর্গের প্রতিটি কোণ কত ডিগ্রি?", options: ["৯০°", "১৮০°", "৬০°", "৪৫°"], correct: "৯০°"},
+        {q: "ত্রিভুজের ক্ষেত্রফল সূত্র কোনটি?", options: ["১/২ (ভূমি×উচ্চতা)", "ভূমি×উচ্চতা", "দৈর্ঘ্য×প্রস্থ", "πr²"], correct: "১/২ (ভূমি×উচ্চতা)"},
+
+        // সাধারণ বিজ্ঞান (২৫টি)
+        {q: "শ্বেত রক্তকণিকার কাজ কী?", options: ["রোগ প্রতিরোধ করা", "অক্সিজেন পরিবহন", "রক্ত জমাট বাঁধা", "শক্তি প্রদান"], correct: "রোগ প্রতিরোধ করা"},
+        {q: "মানবদেহের স্বাভাবিক রক্তচাপ কত?", options: ["১২০/৮০", "১০০/৭০", "১৪০/৯০", "৯০/৬০"], correct: "১২০/৮০"},
+        {q: "যকৃৎ এর আবরণের নাম কী?", options: ["গ্লিসন'স ক্যাপসুল", "প্লুরা", "পেরিকার্ডিয়াম", "মেনিনজেস"], correct: "গ্লিসন'স ক্যাপসুল"},
+        {q: "ডেঙ্গু জ্বরের বাহক কোন মশা?", options: ["এডিস", "অ্যানোফিলিস", "কিউলেক্স", "সব মশা"], correct: "এডিস"},
+        {q: "রক্তের লাল রঙের কারণ কী?", options: ["হিমোগ্লোবিন", "প্লাজমা", "অণুচক্রিকা", "শ্বেতকণিকা"], correct: "হিমোগ্লোবিন"},
+        {q: "আয়োডিনের অভাবে কোন রোগ হয়?", options: ["গলগণ্ড", "রাতকানা", "রিকেটস", "স্কার্ভি"], correct: "গলগণ্ড"},
+        {q: "লোহিত রক্তকণিকা কোথায় তৈরি হয়?", options: ["অস্থিমজ্জায়", "যকৃতে", "বৃক্কে", "হৃদপিণ্ডে"], correct: "অস্থিমজ্জায়"},
+        {q: "পাকস্থলীতে কোন অ্যাসিড থাকে?", options: ["হাইড্রোক্লোরিক অ্যাসিড", "সালফিউরিক অ্যাসিড", "নাইট্রিক অ্যাসিড", "অ্যাসিটিক অ্যাসিড"], correct: "হাইড্রোক্লোরিক অ্যাসিড"},
+        {q: "রক্তচাপ মাপার যন্ত্রের নাম কী?", options: ["স্ফিগমোম্যানোমিটার", "থাইরোমিটার", "ব্যারোমিটার", "হাইগ্রোমিটার"], correct: "স্ফিগমোম্যানোমিটার"},
+        {q: "সবচেয়ে বড় কোষ কোনটি?", options: ["উটপাখির ডিম", "নিউরন", "ব্যাকটেরিয়া", "ভাইরাস"], correct: "উটপাখির ডিম"},
+        {q: "হৃদপিণ্ডের আবরণের নাম কী?", options: ["পেরিকার্ডিয়াম", "প্লুরা", "পেরিটোনিয়াম", "মেনিনজেস"], correct: "পেরিকার্ডিয়াম"},
+        {q: "বৃক্কের আবরণের নাম কী?", options: ["রেনাল ক্যাপসুল", "প্লুরা", "পেরিকার্ডিয়াম", "পেরিটোনিয়াম"], correct: "রেনাল ক্যাপসুল"},
+        {q: "ক্লোরোফিলে কোন ধাতু থাকে?", options: ["ম্যাগনেসিয়াম", "আয়রন", "ক্যালসিয়াম", "জিঙ্ক"], correct: "ম্যাগনেসিয়াম"},
+        {q: "টিস্যুর গঠন ও কাজের একক কী?", options: ["কোষ", "নিউরন", "নেফ্রন", "ডিএনএ"], correct: "কোষ"},
+        {q: "সুষম খাদ্যের উপাদান কয়টি?", options: ["৬টি", "৫টি", "৪টি", "৩টি"], correct: "৬টি"},
+        {q: "হাড় ও দাঁত মজবুত করে কোনটি?", options: ["ক্যালসিয়াম", "আয়রন", "আয়োডিন", "পটাশিয়াম"], correct: "ক্যালসিয়াম"},
+        {q: "পানির স্ফুটনাঙ্ক কত?", options: ["১০০° সে.", "০° সে.", "৫০° সে.", "৮০° সে."], correct: "১০০° সে."},
+        {q: "বায়ুর প্রধান উপাদান কোনটি?", options: ["নাইট্রোজেন", "অক্সিজেন", "হাইড্রোজেন", "কার্বন ডাই অক্সাইড"], correct: "নাইট্রোজেন"},
+        {q: "পিত্তরস জমা থাকে কোথায়?", options: ["পিত্তথলিতে", "যকৃতে", "অগ্ন্যাশয়ে", "পাকস্থলীতে"], correct: "পিত্তথলিতে"},
+        {q: "ভিটামিন সি এর রাসায়নিক নাম কী?", options: ["অ্যাসকরবিক অ্যাসিড", "রেটিনল", "ক্যালসিফেরল", "থায়ামিন"], correct: "অ্যাসকরবিক অ্যাসিড"},
+        {q: "সবচেয়ে হালকা গ্যাস কোনটি?", options: ["হাইড্রোজেন", "হিলিয়াম", "অক্সিজেন", "নাইট্রোজেন"], correct: "হাইড্রোজেন"},
+        {q: "ম্যালেরিয়া ছড়ায় কোন মশা?", options: ["স্ত্রী অ্যানোফিলিস", "এডিস", "কিউলেক্স", "পুরুষ মশা"], correct: "স্ত্রী অ্যানোফিলিস"},
+        {q: "বায়ুমণ্ডলে কার্বন ডাই অক্সাইডের পরিমাণ?", options: ["০.০৩%", "০.৩%", "৩%", "০.০০৩%"], correct: "০.০৩%"},
+        {q: "ইনসুলিন কোথায় তৈরি হয়?", options: ["অগ্ন্যাশয়", "যকৃৎ", "বৃক্ক", "পাকস্থলী"], correct: "অগ্ন্যাশয়"},
+        {q: "স্নায়ুতন্ত্রের একক কোনটি?", options: ["নিউরন", "নেফ্রন", "কোষ", "টিস্যু"], correct: "নিউরন"},
+
+        // সাধারণ জ্ঞান (২৫টি)
+        {q: "শহীদ বুদ্ধিজীবী দিবস কত তারিখ?", options: ["১৪ ডিসেম্বর", "১৬ ডিসেম্বর", "২১ ফেব্রুয়ারি", "২৬ মার্চ"], correct: "১৪ ডিসেম্বর"},
+        {q: "প্রথম রাষ্ট্রপতির নাম কী?", options: ["বঙ্গবন্ধু শেখ মুজিবুর রহমান", "সৈয়দ নজরুল ইসলাম", "তাজউদ্দীন আহমদ", "মনসুর আলী"], correct: "বঙ্গবন্ধু শেখ মুজিবুর রহমান"},
+        {q: "বাংলাদেশের বিজয় দিবস কত তারিখ?", options: ["১৬ ডিসেম্বর", "২৬ মার্চ", "২১ ফেব্রুয়ারি", "১৪ ডিসেম্বর"], correct: "১৬ ডিসেম্বর"},
+        {q: "বীরশ্রেষ্ঠ খেতাব পেয়েছেন কতজন?", options: ["৭ জন", "৮ জন", "১১ জন", "৬৮ জন"], correct: "৭ জন"},
+        {q: "হামিদুর রহমানের পদবী কী ছিল?", options: ["সিপাহী", "ল্যান্স নায়েক", "হাবিলদার", "ক্যাপ্টেন"], correct: "সিপাহী"},
+        {q: "সুন্দরবনকে ওয়ার্ল্ড হেরিটেজ ঘোষণা করেছে?", options: ["UNESCO", "UNICEF", "WHO", "UNO"], correct: "UNESCO"},
+        {q: "জাতীয় পতাকার অনুপাত কত?", options: ["১০:৬", "৫:৪", "৩:২", "১২:৮"], correct: "১০:৬"},
+        {q: "জাতীয় সংসদ ভবনের স্থপতি কে?", options: ["লুই আই কান", "হামিদুর রহমান", "সৈয়দ মাইনুল হোসেন", "মাজহারুল ইসলাম"], correct: "লুই আই কান"},
+        {q: "সার্ক (SAARC) এর সদর দপ্তর কোথায়?", options: ["কাঠমান্ডু", "ঢাকা", "কলম্বো", "নয়াদিল্লি"], correct: "কাঠমান্ডু"},
+        {q: "বাংলাদেশের স্বাধীনতা দিবস কত তারিখ?", options: ["২৬ মার্চ", "১৬ ডিসেম্বর", "২১ ফেব্রুয়ারি", "৭ মার্চ"], correct: "২৬ মার্চ"},
+        {q: "একমাত্র পাহাড়ি দ্বীপ কোনটি?", options: ["মহেশখালী", "সেন্ট মার্টিন", "হাতিয়া", "ভোলা"], correct: "মহেশখালী"},
+        {q: "মুজিবনগর সরকার শপথ নেয় কবে?", options: ["১৭ এপ্রিল ১৯৭১", "১০ এপ্রিল ১৯৭১", "১৬ ডিসেম্বর ১৯৭১", "২৬ মার্চ ১৯৭১"], correct: "১৭ এপ্রিল ১৯৭১"},
+        {q: "বাংলা সনের প্রবর্তক কে?", options: ["সম্রাট আকবর", "সম্রাট বাবর", "সম্রাট হুমায়ূন", "শাহজাহান"], correct: "সম্রাট আকবর"},
+        {q: "বৃহত্তম সমুদ্র সৈকত কোনটি?", options: ["কক্সবাজার", "কুয়াকাটা", "পতেঙ্গা", "ইনানী"], correct: "কক্সবাজার"},
+        {q: "লোকশিল্প জাদুঘর কোথায় অবস্থিত?", options: ["সোনারগাঁও", "ময়নামতি", "মহাস্থানগড়", "পাহাড়পুর"], correct: "সোনারগাঁও"},
+        {q: "বৃহত্তম মহাদেশ কোনটি?", options: ["এশিয়া", "আফ্রিকা", "ইউরোপ", "আমেরিকা"], correct: "এশিয়া"},
+        {q: "করোনা ভাইরাসের উৎপত্তিস্থল কোথায়?", options: ["উহান, চীন", "টোকিও", "সিউল", "লন্ডন"], correct: "উহান, চীন"},
+        {q: "প্রথম টাকা চালু হয় কত তারিখে?", options: ["৪ মার্চ ১৯৭২", "১৬ ডিসেম্বর ১৯৭১", "২৬ মার্চ ১৯৭২", "১ জানুয়ারি ১৯৭২"], correct: "৪ মার্চ ১৯৭২"},
+        {q: "সর্বোচ্চ বীরত্বসূচক খেতাব কোনটি?", options: ["বীরশ্রেষ্ঠ", "বীর উত্তম", "বীর বিক্রম", "বীর প্রতীক"], correct: "বীরশ্রেষ্ঠ"},
+        {q: "বর্তমান রাষ্ট্রপতির নাম কী?", options: ["মোহাম্মদ সাহাবুদ্দিন", "আব্দুল হামিদ", "জিল্লুর রহমান", "ইয়াজউদ্দিন"], correct: "মোহাম্মদ সাহাবুদ্দিন"},
+        {q: "পদ্মা সেতুর স্প্যান সংখ্যা কতটি?", options: ["৪১টি", "৪২টি", "৪০টি", "৪৩টি"], correct: "৪১টি"},
+        {q: "ভলিবল খেলায় প্রতি দলে কতজন থাকে?", options: ["৬ জন", "৭ জন", "১১ জন", "৫ জন"], correct: "৬ জন"},
+        {q: "জাতীয় স্মৃতিসৌধ কোথায় অবস্থিত?", options: ["সাভার", "ঢাকা", "গাজীপুর", "কুমিল্লা"], correct: "সাভার"},
+        {q: "আন্তর্জাতিক মাতৃভাষা দিবস কবে?", options: ["২১ ফেব্রুয়ারি", "২৬ মার্চ", "১৬ ডিসেম্বর", "১৪ ডিসেম্বর"], correct: "২১ ফেব্রুয়ারি"},
+        {q: "বাংলাদেশের জাতীয় পশু কোনটি?", options: ["রয়েল বেঙ্গল টাইগার", "হরিণ", "সিংহ", "হাতি"], correct: "রয়েল বেঙ্গল টাইগার"}
+        // (বাকি প্রশ্নগুলো আপনি আপনার তালিকা অনুযায়ী এখানে যোগ করতে পারবেন)
+    ]
+};
+
+let questions = [];
+let userAnswers = [];
+let timerInterval;
+let timeLeft;
+
+function prepareExam(setNumber) {
+    questions = allQuestions[setNumber];
+    if(questions && questions.length > 0) {
+        startExam();
+    } else {
+        alert("এই সেটটি এখনো প্রস্তুত নয়!");
+    }
+}
+
+function startExam(){
+    document.getElementById('start-section').style.display='none';
+    document.getElementById('quiz-section').style.display='block';
+    userAnswers = new Array(questions.length).fill(null);
+    loadQuiz();
+    startTimer();
+}
+
+function loadQuiz(){
+    let output = '';
+    questions.forEach((item,index)=>{
+        output += `<div class='question'><strong>${index+1}. ${item.q}</strong><br><div style="margin-top:10px;">`;
+        item.options.forEach(opt=>{
+            output += `<label><input type='radio' name='q${index}' value='${opt}' onclick='saveAnswer(${index}, "${opt}")'> ${opt}</label>`;
+        });
+        output += `</div></div>`;
+    });
+    document.getElementById('quiz').innerHTML = output;
+}
+
+function saveAnswer(index,value){
+    userAnswers[index] = value;
+}
+
+function startTimer(){
+    timeLeft = 60 * 60; 
+    timerInterval = setInterval(()=>{
+        let minutes = Math.floor(timeLeft/60);
+        let seconds = timeLeft%60;
+        document.getElementById('timer').innerText=`সময় বাকি: ${minutes.toString().padStart(2,'0')}:${seconds.toString().padStart(2,'0')}`;
+        if(timeLeft<=0){ clearInterval(timerInterval); submitExam(); }
+        timeLeft--;
+    },1000);
+}
+
+function submitExam(){
+    clearInterval(timerInterval);
+    let correct=0, wrong=0, unanswered=0;
+    let reviewHTML=``;
+    
+    questions.forEach((item,index)=>{
+        const ans = userAnswers[index];
+        let statusClass = '';
+        let feedback = '';
+
+        if(!ans){
+            unanswered++;
+            statusClass = 'rev-wrong';
+            feedback = `<span style="color:red">উত্তর দেওয়া হয়নি।</span> <br> <b>সঠিক উত্তর:</b> ${item.correct}`;
+        } else if(ans === item.correct){
+            correct++;
+            statusClass = 'rev-correct';
+            feedback = `<span style="color:green">সঠিক উত্তর দিয়েছেন।</span> <br> <b>আপনার উত্তর:</b> ${ans}`;
+        } else {
+            wrong++;
+            statusClass = 'rev-wrong';
+            feedback = `<span style="color:red">ভুল উত্তর।</span> <br> <b>আপনার উত্তর:</b> ${ans} | <b>সঠিক উত্তর:</b> ${item.correct}`;
+        }
+
+        // Proshno shoho review display
+        reviewHTML += `
+            <div class='review-item ${statusClass}'>
+                <span class='rev-q'>${index+1}. ${item.q}</span>
+                <p style="margin: 5px 0 0 0; font-size: 15px;">${feedback}</p>
+            </div>`;
+    });
+
+    document.getElementById('quiz-section').style.display='none';
+    document.getElementById('result-section').style.display='block';
+    document.getElementById('score-box').innerText=`স্কোর: ${correct} / ${questions.length}`;
+    document.getElementById('details').innerHTML=`সঠিক: ${correct} | ভুল: ${wrong} | উত্তর দেননি: ${unanswered}`;
+    document.getElementById('review').innerHTML = reviewHTML;
+    window.scrollTo(0,0);
+}
+</script>
+</body>
+</html>
